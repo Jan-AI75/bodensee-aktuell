@@ -167,9 +167,18 @@ function WaterYear({ series, hist, cur, meanToday, now }: { series: Pt[]; hist: 
     const ist: { t: number; v: number | null }[] = []
     for (let t = 0; t <= doy(now); t++) { const v = byDay.get(t); ist.push({ t, v: v == null ? null : clamp(v) }) }
     const tx = doy(now)
+    // Lücken ohne Tageswerte (z. B. Ausfall der Messstelle) gepunktet überbrücken, damit kein falscher Verlauf entsteht
+    const gaps: { a: number; b: number }[] = []
+    let lastT = -1
+    for (const q of ist) {
+      if (q.v == null) continue
+      if (lastT >= 0 && q.t - lastT > 1) gaps.push({ a: lastT, b: q.t })
+      lastT = q.t
+    }
     const layers: Layer[] = [
       { kind: "line", pts: mean, color: "var(--mean)", width: 2 },
       { kind: "hline", v: MNW, color: "var(--down)", label: `MNW ${MNW}` },
+      ...gaps.map((g): Layer => ({ kind: "line", pts: [ist[g.a], ist[g.b]], color: "var(--lake)", width: 1.5, dash: "1 4" })),
       { kind: "line", pts: ist, color: "var(--lake)", width: 2.5 },
       { kind: "line", pts: [{ t: tx, v: clamp(meanToday) }, { t: tx, v: clamp(cur) }], color: "var(--muted-foreground)", width: 1 },
       { kind: "dot", t: tx, v: clamp(meanToday), color: "var(--mean)", r: 3.5 },
@@ -177,7 +186,7 @@ function WaterYear({ series, hist, cur, meanToday, now }: { series: Pt[]; hist: 
       { kind: "label", t: tx, v: (clamp(cur) + clamp(meanToday)) / 2 + 4, text: `${sgn(cur - meanToday)} cm` },
     ]
     const xTicks = MONTHS.map((label, i) => ({ t: doy(new Date(y, i, 15)), label }))
-    return { layers, xTicks, byDay }
+    return { layers, xTicks, byDay, gaps }
   }, [series, hist, cur, meanToday, now, y])
 
   const probe = useCallback((t: number): Probe => {
@@ -185,9 +194,20 @@ function WaterYear({ series, hist, cur, meanToday, now }: { series: Pt[]; hist: 
     const v = c.byDay.get(d)
     const items = [{ color: "var(--mean)", label: "Mittel", value: `${cmF(mv)} cm`, v: Math.max(lo, Math.min(hi, mv)) }]
     if (v != null) items.unshift({ color: "var(--lake)", label: String(y), value: `${cmF(v)} cm`, v: Math.max(lo, Math.min(hi, v)) })
+    else if (c.gaps.some((g) => d > g.a && d < g.b)) items.unshift({ color: "var(--muted-foreground)", label: String(y), value: "keine Messung", v: Math.max(lo, Math.min(hi, mv)) })
     return { t: d, title: dayStart(date).toLocaleDateString("de-DE", { day: "numeric", month: "long" }), items }
   }, [c, y])
 
-  return <Chart t0={0} t1={364} lo={lo} hi={hi} step={50} xTicks={c.xTicks} layers={c.layers} probe={probe} keyStep={7}
-    label="Jahresgang des Wasserstands: mittlerer Verlauf, dieses Jahr und MNW" />
+  const dd = (t: number) => fmtD(new Date(y, 0, 1 + t))
+  return (
+    <>
+      <Chart t0={0} t1={364} lo={lo} hi={hi} step={50} xTicks={c.xTicks} layers={c.layers} probe={probe} keyStep={7}
+        label="Jahresgang des Wasserstands: mittlerer Verlauf, dieses Jahr und MNW" />
+      {c.gaps.length > 0 && (
+        <p className="px-1 pt-0.5 text-caption text-muted-foreground">
+          Gepunktet: keine Tageswerte {c.gaps.map((g) => `vom ${dd(g.a + 1)} bis ${dd(g.b - 1)}`).join(", ")}
+        </p>
+      )}
+    </>
+  )
 }
