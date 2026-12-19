@@ -9,7 +9,7 @@ import {
 import { WindHours } from "./WindChart"
 import { Hero, Note, Section, StatePill, WeatherIcon, WindArrow } from "./bits"
 
-const WARN_URL = "https://www.kttg.ch/kapo/htm/stwarn.shtml"
+const WARN_URL = "https://www.wettergefahren.de/warnungen/binnenseewarnungen.html"
 
 export function WeatherView({ D, region, setRegion }: { D: LakeData; region: number; setRegion: (r: number) => void }) {
   const p = D.wx!.list[region]

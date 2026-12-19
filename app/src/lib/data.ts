@@ -1,10 +1,33 @@
 /* Laden der Daten: live von den Quellen, sonst die Kopien im Hauptordner (GitHub Action, alle 30 Min.),
    sonst der zuletzt gespeicherte Stand im Gerät. Gleiche Speicherschlüssel wie die bisherige App. */
 import { useCallback, useEffect, useRef, useState } from "react"
-import type { Forecast, LakeData, Outlook, Pt, Temp, Warn, WaterHist } from "./types"
+import type { Forecast, LakeData, Outlook, Pt, Temp, Warn, WarnKey, WaterHist } from "./types"
 import { WX_URL, mergeWx } from "./model"
 
 const API = "https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/aa9179c1-17ef-4c61-a48a-74193fa7bfdf/W"
+/* Starkwind- und Sturmwarnung: Binnenseewarnungen des DWD (Sturmwarndienst Bodensee, RWB Stuttgart mit MeteoSchweiz).
+   Warngebiete Bodensee West/Mitte/Ost; Ereignis 57 = Starkwind (Stufe 1), 58 = Sturm (Stufe 2). Direkt abrufbar (CORS). */
+const DWD_WARN = "https://maps.dwd.de/geoserver/dwd/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=dwd:Warnungen_Binnenseen"
+  + "&outputFormat=application/json&propertyName=WARNCELLID,EC_II,EVENT,ONSET,EXPIRES"
+const WARN_CELLS: Record<string, WarnKey> = { "208439000": "west", "208438000": "mitte", "208440000": "ost" }
+type DwdFeature = { properties: { WARNCELLID: number | string; EC_II?: number | string; EVENT?: string; ONSET?: string; EXPIRES?: string } }
+
+async function fetchDwdWarn(): Promise<Warn> {
+  const j = await getJSON<{ features?: DwdFeature[] }>(DWD_WARN)
+  if (!j || !Array.isArray(j.features)) throw new Error("Format")
+  const now = Date.now()
+  const regions: Warn["regions"] = { west: { level: 0 }, mitte: { level: 0 }, ost: { level: 0 } }
+  for (const f of j.features) {
+    const p = f.properties ?? {}, key = WARN_CELLS[String(p.WARNCELLID)]
+    if (!key) continue
+    if (p.ONSET && Date.parse(p.ONSET) > now) continue
+    if (p.EXPIRES && Date.parse(p.EXPIRES) <= now) continue
+    const ec = Number(p.EC_II), ev = (p.EVENT ?? "").toUpperCase()
+    const lv = ec === 58 || ev.includes("STURM") ? 2 : ec === 57 || ev.includes("STARKWIND") ? 1 : 0
+    if (lv > (regions[key]!.level ?? 0)) regions[key] = { level: lv }
+  }
+  return { checked: new Date(now).toISOString(), live: true, regions }
+}
 const BASE = (import.meta.env.VITE_DATA_BASE as string | undefined) ?? "./"
 const file = (name: string) => `${BASE}${name}?t=${Date.now()}`
 const K = {
@@ -81,7 +104,10 @@ export function useLakeData() {
         try { const r = mergeWx(await getJSON(WX_URL)); if (!r) throw new Error("Format"); return { list: r, live: true } }
         catch { const r = mergeWx(await getJSON(file("weather.json"))); if (!r) throw new Error("Format"); return { list: r, live: false } }
       })(),
-      getJSON<Warn>(file("warn.json")),
+      (async () => {
+        try { return await fetchDwdWarn() }
+        catch { return { ...(await getJSON<Warn>(file("warn.json"))), live: false } } // Kopie aus der GitHub Action
+      })(),
     ])
     setData((prev) => {
       const next = { ...prev }

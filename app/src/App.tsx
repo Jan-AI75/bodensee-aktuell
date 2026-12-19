@@ -189,7 +189,7 @@ export default function App() {
             <p>
               Ausblick: Wasserstandsvorhersage des <a href="https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2032" target="_blank" rel="noopener">BAFU</a> (Romanshorn).
               Wetter: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, Wind über dem See, alles andere am Ufer.
-              Starkwind- und Sturmwarnung: <a href="https://www.kttg.ch/kapo/htm/stwarn.shtml" target="_blank" rel="noopener">Kantonspolizei Thurgau</a>,
+              Starkwind- und Sturmwarnung: <a href="https://www.wettergefahren.de/warnungen/binnenseewarnungen.html" target="_blank" rel="noopener">Deutscher Wetterdienst</a> (Sturmwarndienst Bodensee mit MeteoSchweiz),
               verbindlich sind allein die Warnleuchten am Ufer. Alle Angaben ohne Gewähr.
             </p>
           </footer>

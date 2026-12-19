@@ -39,8 +39,8 @@ export type Forecast = {
 }
 
 export type WarnKey = "west" | "mitte" | "ost"
-/** warn.json: Starkwind- und Sturmwarnung der Kantonspolizei Thurgau */
-export type Warn = { checked: string; regions: Partial<Record<WarnKey, { level: number | null; text?: string }>> }
+/** Starkwind- und Sturmwarnung Bodensee (Binnenseewarnungen des Deutschen Wetterdienstes), live oder aus warn.json */
+export type Warn = { checked: string; live?: boolean; regions: Partial<Record<WarnKey, { level: number | null; text?: string }>> }
 
 export type LakeData = {
   water: { series: Pt[]; live: boolean } | null
