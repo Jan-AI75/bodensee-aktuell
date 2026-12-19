@@ -1,0 +1,21 @@
+HTTP/1.1 404 Not Found
+Date: Sat, 19 Dec 2026 13:45:59 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: POST, GET
+Last-Modified: Sat, 19 Dec 2026 13:45:59 GMT
+Cache-Control: no-cache
+X-Frame-Options: SAMEORIGIN
+X-UA-Compatible: IE=edge
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'self' *.dwd.de *.readspeaker.com *.twitter.com vimeo.com *.vimeo.com *.youtube.com social.bund.de geoservices.julius-kuehn.de; script-src 'self' *.dwd.de *.readspeaker.com *.twitter.com *.twimg.com vimeo.com *.vimeo.com *.youtube.com cdn.bokeh.org *.bokeh.org *.jwpcdn.com *.ytimg.com 'unsafe-inline' 'unsafe-eval' data:; style-src 'self' *.dwd.de *.twitter.com *.twimg.com 'unsafe-inline' data:; img-src * data: blob:; font-src 'self' *.dwd.de data:; frame-src 'self' *.dwd.de twitter.com *.twitter.com vimeo.com *.vimeo.com *.youtube.com fisbo.bgr.de blob:; worker-src *.twitter.com; child-src 'self' *.dwd.de twitter.com *.twitter.com *.youtube.com;
+X-Permitted-Cross-Domain-Policies: master-only
+X-XSS-Protection: 1; mode=block
+Content-Language: de
+Set-Cookie: JSESSIONID=3DA45DC66C0102B27AC726B147B25BFF.live11043; Path=/; HttpOnly;Secure;SameSite=Strict
+X-Content-Security-Policy: default-src 'self' *.dwd.de *.readspeaker.com *.twitter.com *.youtube.com; script-src 'self' *.dwd.de *.readspeaker.com *.twitter.com *.twimg.com vimeo.com *.vimeo.com *.youtube.com cdn.bokeh.org *.bokeh.org *.jwpcdn.com *.ytimg.com 'unsafe-inline' 'unsafe-eval' data:; style-src 'self' *.dwd.de *.twitter.com *.twimg.com 'unsafe-inline' data:; img-src * data: blob:; font-src 'self' *.dwd.de data:; frame-src 'self' *.dwd.de twitter.com *.twitter.com vimeo.com *.vimeo.com *.youtube.com; worker-src *.twitter.com blob:; child-src 'self' *.dwd.de twitter.com *.twitter.com *.youtube.com;
+Referrer-Policy: origin-when-cross-origin
+Content-Type: text/html;charset=utf-8
+Set-Cookie: ADC_CONN_539B3595F4E=4DF9C1E12F59CAFA7D7CB6F8E8BD431A8E8EA5BE59F9DD379DE0DC060E46FD7763F67BEB62EDA76C; expires=Sat, 19 Dec 2026 14:45:59 GMT; HttpOnly; Secure
+Set-Cookie: ADC_REQ_2E94AF76E7=38E6176AAC945065FA8232760603E5B79D9E9ED5646655A66A9129783C3FDC4514CAB7DBD8F04724; expires=Sat, 19 Dec 2026 14:45:59 GMT; Path=/; HttpOnly; Secure
+
