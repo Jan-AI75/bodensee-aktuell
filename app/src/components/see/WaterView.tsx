@@ -6,7 +6,7 @@ import {
   DAY, MNW, dayStart, doy, fmtC, fmtD, fmtT, fmtWd, histAt, inDays, meanFor, rainText, sgn, waterModel, type LakeForecast,
 } from "@/lib/model"
 import { Chart, Legend, type Layer, type Probe } from "./Chart"
-import { CompareList, Hero, Note, OutlookRow, Section, StatePill, TrendIcon } from "./bits"
+import { CompareList, Hero, Info, Note, OutlookRow, Section, StatePill, TrendIcon } from "./bits"
 import { toneClass } from "@/lib/tone"
 import { Staff } from "./Gauge"
 
@@ -66,26 +66,26 @@ export function WaterView({ D }: { D: LakeData }) {
 
       <Section title="Letzte 30 Tage" id="w-30" area="c" aside="Stundenwerte">
         <div className="px-3 pt-4 pb-1 sm:px-4"><Water30 series={series} fc={fc} /></div>
-        <div className="px-5 pb-4">
+        <div className="px-5 pb-2">
           <Legend items={[
             { color: "var(--lake)", label: "Gemessen" },
             { color: "var(--mean)", label: "Mittel", kind: "dash" },
             ...(fc ? [{ color: "var(--lake-soft)", label: "Vorhersage, mittlere Hälfte", kind: "box" as const }] : []),
           ]} />
         </div>
-        <Note>Gestrichelt das mittlere Niveau zum gleichen Datum. Rechts der senkrechten Linie die Vorhersage. Zum Ablesen über das Diagramm streichen.</Note>
+        <Info>Gestrichelt das mittlere Niveau zum gleichen Datum. Rechts der senkrechten Linie die Vorhersage: die Linie ist der mittlere Modelllauf, die Fläche die mittlere Hälfte aller Läufe.</Info>
       </Section>
 
       <Section title="Jahresgang" id="w-year" area="d" aside="Lage von heute im Jahr">
         <div className="px-3 pt-4 pb-1 sm:px-4"><WaterYear series={series} hist={D.hist} cur={cur} meanToday={meanToday} now={W.now} /></div>
-        <div className="px-5 pb-4">
+        <div className="px-5 pb-2">
           <Legend items={[
             { color: "var(--lake)", label: String(W.now.getFullYear()) },
             { color: "var(--mean)", label: "Mittel" },
             { color: "var(--down)", label: "MNW, übliches Jahresminimum", kind: "dash" },
           ]} />
         </div>
-        <Note>Der Punkt markiert heute, die Zahl daneben den Abstand zum langjährigen Mittel.</Note>
+        <Info>Der Punkt markiert heute, die Zahl daneben den Abstand zum langjährigen Mittel. MNW ist der mittlere niedrigste Wasserstand eines Jahres.</Info>
       </Section>
     </div>
   )
@@ -150,7 +150,7 @@ function Water30({ series, fc }: { series: Pt[]; fc: LakeForecast | null }) {
   }, [c, fc])
 
   if (!c) return <div className="grid h-[210px] place-items-center text-caption text-muted-foreground">Zu wenige Messwerte für den Verlauf</div>
-  return <Chart t0={c.t0} t1={c.tEnd} lo={c.lo} hi={c.hi} step={c.hi - c.lo > 80 ? 20 : 10} xTicks={c.xTicks} layers={c.layers}
+  return <Chart t0={c.t0} t1={c.tEnd} lo={c.lo} hi={c.hi} step={c.hi - c.lo > 40 ? 20 : 10} xTicks={c.xTicks} layers={c.layers}
     probe={probe} keyStep={6 * 3600e3} label="Wasserstand der letzten 30 Tage mit Mittel und Vorhersage" />
 }
 
@@ -188,6 +188,6 @@ function WaterYear({ series, hist, cur, meanToday, now }: { series: Pt[]; hist: 
     return { t: d, title: dayStart(date).toLocaleDateString("de-DE", { day: "numeric", month: "long" }), items }
   }, [c, y])
 
-  return <Chart t0={0} t1={364} lo={lo} hi={hi} step={40} xTicks={c.xTicks} layers={c.layers} probe={probe} keyStep={7}
+  return <Chart t0={0} t1={364} lo={lo} hi={hi} step={50} xTicks={c.xTicks} layers={c.layers} probe={probe} keyStep={7}
     label="Jahresgang des Wasserstands: mittlerer Verlauf, dieses Jahr und MNW" />
 }

@@ -272,3 +272,20 @@
   }
   .view-grid > [data-area="w"] { grid-area: w; }
 }
+
+/* Diagramme: Daten zeichnen sich beim ersten Erscheinen von links nach rechts ein (wie in der Trainings-App),
+   der Tooltip erscheint als Material (Schärfe und Größe zusammen), nicht als harter Sprung. */
+@keyframes chart-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.chart-reveal { animation: chart-reveal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+@keyframes tip-in { from { opacity: 0; transform: scale(0.97); filter: blur(3px); } }
+.tip-in { animation: tip-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Erklärung zum Aufklappen */
+.info > summary { list-style: none; }
+.info > summary::-webkit-details-marker { display: none; }
+@keyframes info-in { from { opacity: 0; transform: translateY(-3px); } }
+.info[open] > p { animation: info-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Waagerecht scrollbare Leiste: rechts sanft ausblenden, damit erkennbar ist, dass es weitergeht */
+.scroll-fade-r { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .chart-reveal, .tip-in { animation: none; }
+}

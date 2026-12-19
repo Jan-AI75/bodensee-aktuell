@@ -12,7 +12,9 @@
 - Darstellung: Automatisch, Hell, Dunkel, Nachtsee (frühere Optik), Nachtsicht (rot, fürs Boot bei Nacht) in `app/src/lib/theme.ts`.
 - Fachlogik: `app/src/lib/model.ts` (Rechenwege aus der bisherigen App unverändert übernommen). Laden: `app/src/lib/data.ts`,
   localStorage-Schlüssel `pegel-kn-*` bleiben gleich, damit gespeicherte Stände und Einstellungen erhalten bleiben.
-- Ansichten: `app/src/components/see/` (WaterView, TempView, WeatherView), Diagramme über `Chart.tsx` (abtastbar).
+- Ansichten: `app/src/components/see/` (WaterView, TempView, WeatherView), Diagramme über `Chart.tsx` (abtastbar, Stil wie die Trainings-App:
+  wenige Rasterlinien, Tooltip neben dem Zeiger, Lesezeile darunter, Daten zeichnen sich ein, Erklärungen über `Info` zum Aufklappen).
+  Farben in Diagrammen: Gemessen = Seeblau, Mittel = Schilf, Abendrot/Eis nur für Abweichungen (Abendrot und Schilf sind bei Farbschwäche kaum unterscheidbar).
   „Wind und Wetter“ `WindChart.tsx`: 48 h Wind- und Böenkurve mit Bändern, darunter bündig die Stundenspalten (scrollen gemeinsam), Bänder Starkwind ab 25 kn (46 km/h) und Sturm ab 34 kn (63 km/h) Böen, wie im Boot-Cockpit.
 - Qualitätsprüfung: in `app/` `npm run build` und `npm run lint`, dann im Browser Handy/Tablet/Desktop, hell/dunkel.
 

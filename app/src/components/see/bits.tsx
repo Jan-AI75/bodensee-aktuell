@@ -2,7 +2,7 @@
 import type { ReactNode } from "react"
 import {
   ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudMoon, CloudRain,
-  CloudSnow, CloudSun, Moon, Sun,
+  CloudSnow, CloudSun, Info as InfoIcon, Moon, Sun,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { CompareRow, Kind } from "@/lib/model"
@@ -31,6 +31,18 @@ export function Note({ children, className }: { children: ReactNode; className?:
 }
 
 /** Vergleich mit gestern, Vorwoche, Vormonat, Vorjahr und Mittel */
+/** Erklärung zum Aufklappen unter einem Diagramm, damit Fläche und Daten im Vordergrund bleiben */
+export function Info({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <details className={cn("info group px-5 pb-3", className)}>
+      <summary className="-ml-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-1 text-caption text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring group-open:text-foreground">
+        <InfoIcon className="size-4" aria-hidden />Erklärung
+      </summary>
+      <p className="max-w-[62ch] pb-1 text-caption text-muted-foreground">{children}</p>
+    </details>
+  )
+}
+
 export function CompareList({ rows, fmt, fmtDelta, tone, unit }: {
   rows: CompareRow[]; fmt: (v: number) => string; fmtDelta: (v: number) => string; tone: Tone; unit: string
 }) {

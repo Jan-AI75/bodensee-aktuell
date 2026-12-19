@@ -7,7 +7,7 @@ import type { Forecast } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { fmtC, fmtT, isNight, wxKind } from "@/lib/model"
 import { Legend } from "./Chart"
-import { Note, Section, StatePill, WeatherIcon, WindArrow } from "./bits"
+import { Info, Note, Section, StatePill, WeatherIcon, WindArrow } from "./bits"
 
 export const GALE = 46, STORM = 63
 const HOURS = 48
@@ -15,7 +15,9 @@ const COL = 64          // Breite einer Stundenspalte in px
 const CH = 168, PT = 12, PB = 8 // Höhe der Kurve und Innenabstände
 const kn = (v: number) => Math.round(v / 1.852)
 const level = (g: number) => (g >= STORM ? 2 : g >= GALE ? 1 : 0)
-const GUST_TXT = ["text-muted-foreground", "font-semibold text-gale", "font-semibold text-storm"]
+// Böen im Band: Farbe plus hinterlegte Marke, damit die Stufe nicht nur über die Farbe erkennbar ist
+const GUST_TXT = ["text-muted-foreground", "rounded-full bg-gale/15 px-1.5 font-semibold text-gale", "rounded-full bg-storm px-1.5 font-semibold text-background"]
+const GUST_NAME = ["", "Starkwindbereich", "Sturmbereich"]
 
 export function WindHours({ p, area }: { p: Forecast; area: string }) {
   const H = p.hourly, Dd = p.daily
@@ -54,9 +56,10 @@ export function WindHours({ p, area }: { p: Forecast; area: string }) {
       <div className="relative">
         {/* Achse bleibt beim Scrollen stehen */}
         <div aria-hidden className="pointer-events-none absolute top-0 left-0 z-10 w-9 bg-linear-to-r from-card via-card/85 to-transparent" style={{ height: CH }}>
+          <span className="absolute top-0.5 left-2 text-[10px] font-medium text-muted-foreground">km/h</span>
           {grid.map((v) => <span key={v} className="absolute left-2 -translate-y-1/2 text-[11px] text-muted-foreground tabular-nums" style={{ top: y(v) }}>{v}</span>)}
         </div>
-        <div className="no-scrollbar overflow-x-auto overscroll-x-contain" tabIndex={0}
+        <div className="no-scrollbar scroll-fade-r overflow-x-auto overscroll-x-contain rounded-b-[22px] focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0}
           aria-label="Wind und Wetter der nächsten 48 Stunden, waagerecht scrollbar">
           <div style={{ width: W }}>
             <svg width={W} height={CH} role="img" aria-label="Wind und Böen der nächsten 48 Stunden mit Starkwind- und Sturmbereich" className="block">
@@ -70,14 +73,16 @@ export function WindHours({ p, area }: { p: Forecast; area: string }) {
                   <text x={k * COL + 40} y={y(STORM) - 6} fill="var(--storm)">Sturm</text>
                 </g>
               ))}
-              {grid.map((v) => <line key={v} x1={0} x2={W} y1={y(v)} y2={y(v)} stroke="var(--border)" />)}
+              {grid.map((v) => <line key={v} x1={0} x2={W} y1={y(v)} y2={y(v)} stroke="var(--border)" opacity={0.7} />)}
               {midnights.map((k) => <line key={k} x1={k * COL} x2={k * COL} y1={0} y2={CH} stroke="var(--muted-foreground)" strokeDasharray="2 3" opacity={0.5} />)}
+              <g className="chart-reveal">
               <path d={area0} fill="var(--lake-soft)" />
               <path d={line(c.gust)} fill="none" stroke="var(--muted-foreground)" strokeWidth={1.75} strokeDasharray="5 4" strokeLinejoin="round" />
               <path d={line(c.wind)} fill="none" stroke="var(--lake)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
               {c.gust.map((g, k) => level(g) > 0 && (
-                <circle key={k} cx={x(k)} cy={y(g)} r={3} fill={level(g) === 2 ? "var(--storm)" : "var(--gale)"} />
+                <circle key={k} cx={x(k)} cy={y(g)} r={3.5} fill={level(g) === 2 ? "var(--storm)" : "var(--gale)"} stroke="var(--card)" strokeWidth={1.5} />
               ))}
+              </g>
             </svg>
 
             <ol className="flex">
@@ -94,7 +99,9 @@ export function WindHours({ p, area }: { p: Forecast; area: string }) {
                     <WeatherIcon kind={wxKind(H.weather_code[i])} night={isNight(t, Dd)} className="size-6" />
                     <span className="text-headline font-semibold">{Math.round(H.temperature_2m[i])}°</span>
                     <span className="flex items-center gap-0.5 text-caption"><WindArrow deg={H.wind_direction_10m[i]} className="size-3 text-lake" />{Math.round(H.wind_speed_10m[i])}</span>
-                    <span className={cn("text-[0.6875rem]", GUST_TXT[level(g)])}>Böen {Math.round(g)}</span>
+                    <span className={cn("text-[0.6875rem] leading-4", GUST_TXT[level(g)])} title={GUST_NAME[level(g)] || undefined}>
+                      Böen {Math.round(g)}{level(g) > 0 && <span className="sr-only">, {GUST_NAME[level(g)]}</span>}
+                    </span>
                     <span className="min-h-4 text-[0.6875rem] font-medium text-lake">{r >= 0.1 ? `${fmtC(r)} mm` : ""}</span>
                   </li>
                 )
@@ -104,7 +111,7 @@ export function WindHours({ p, area }: { p: Forecast; area: string }) {
         </div>
       </div>
 
-      <div className="px-5 pt-1 pb-4">
+      <div className="px-5 pt-1 pb-2">
         <Legend items={[
           { color: "var(--lake)", label: "Wind" },
           { color: "var(--muted-foreground)", label: "Böen", kind: "dash" },
@@ -112,10 +119,12 @@ export function WindHours({ p, area }: { p: Forecast; area: string }) {
           { color: "color-mix(in srgb, var(--storm) 35%, transparent)", label: "Sturm, Böen ab 34 kn (63 km/h)", kind: "box" },
         ]} />
       </div>
-      <Note>
+      <Info>
         Wind und Böen in km/h über dem See, Temperatur und Regen am Ufer. Die Bänder zeigen die Grenzen der Starkwind- und
-        Sturmwarnung am Bodensee, sie sind keine Warnung. Verbindlich sind allein die Warnleuchten am Ufer.
-      </Note>
+        Sturmwarnung am Bodensee: Starkwind bei Böen ab 25 kn (Bft 6–7), Sturm ab 34 kn (Bft 8). Böen im Band sind in der
+        Stundenspalte hinterlegt. Zum Weiterblättern waagerecht wischen.
+      </Info>
+      <Note>Die Bänder sind keine Warnung. Verbindlich sind allein die Warnleuchten am Ufer.</Note>
     </Section>
   )
 }

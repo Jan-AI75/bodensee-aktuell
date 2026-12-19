@@ -4,7 +4,7 @@ import { Sun } from "lucide-react"
 import type { LakeData } from "@/lib/types"
 import { addDays, doy, fmtC, fmtD, fmtT, fmtWd, inDays, sgnC, tempSummary, type Climo, type TempModel } from "@/lib/model"
 import { Chart, Legend, type Layer, type Probe } from "./Chart"
-import { CompareList, Hero, Note, OutlookRow, Section, StatePill, TrendIcon } from "./bits"
+import { CompareList, Hero, Info, Note, OutlookRow, Section, StatePill, TrendIcon } from "./bits"
 import { toneClass } from "@/lib/tone"
 import { Thermo } from "./Gauge"
 
@@ -62,26 +62,26 @@ export function TempView({ D }: { D: LakeData }) {
 
       <Section title="Letzte 30 Tage" id="t-30" area="c" aside="Tagesmittel">
         <div className="px-3 pt-4 pb-1 sm:px-4"><Temp30 m={m} today={today} cur={cur} proj={proj} /></div>
-        <div className="px-5 pb-4">
+        <div className="px-5 pb-2">
           <Legend items={[
-            { color: "var(--warm)", label: String(m.year) },
+            { color: "var(--lake)", label: String(m.year) },
             { color: "var(--mean)", label: `Mittel ${m.firstYear}–${m.year - 1}`, kind: "dash" },
             { color: "var(--band)", label: "Spanne der Jahre", kind: "box" },
           ]} />
         </div>
-        <Note>Die Fläche reicht vom kältesten bis zum wärmsten Jahr. Rechts der senkrechten Linie die Abschätzung.</Note>
+        <Info>Die Fläche reicht vom kältesten bis zum wärmsten Jahr am selben Tag. Rechts der senkrechten Linie die Abschätzung aus der Lufttemperatur.</Info>
       </Section>
 
       <Section title="Jahresgang" id="t-year" area="d" aside="Mittel, Spanne und dieses Jahr">
         <div className="px-3 pt-4 pb-1 sm:px-4"><TempYear m={m} today={today} cur={cur} c={c} /></div>
-        <div className="px-5 pb-4">
+        <div className="px-5 pb-2">
           <Legend items={[
-            { color: "var(--warm)", label: String(m.year) },
+            { color: "var(--lake)", label: String(m.year) },
             { color: "var(--mean)", label: `Mittel ${m.firstYear}–${m.year - 1}` },
             { color: "var(--band)", label: "Spanne", kind: "box" },
           ]} />
         </div>
-        <Note>Der Punkt markiert heute, die Zahl daneben den Abstand zum Mittel der Messjahre.</Note>
+        <Info>Der Punkt markiert heute, die Zahl daneben den Abstand zum Mittel der Messjahre. Die Fläche zeigt die Spanne vom kältesten bis zum wärmsten Jahr.</Info>
       </Section>
     </div>
   )
@@ -107,10 +107,10 @@ function Temp30({ m, today, cur, proj }: { m: TempModel; today: Date; cur: numbe
     ]
     if (proj) {
       layers.push({ kind: "vline", t: T(today) })
-      layers.push({ kind: "line", pts: pj, color: "var(--warm)", width: 2, dash: "4 4" })
+      layers.push({ kind: "line", pts: pj, color: "var(--lake)", width: 2, dash: "4 4" })
     }
-    layers.push({ kind: "line", pts: obs, color: "var(--warm)", width: 2.25 })
-    layers.push({ kind: "dot", t: T(today), v: cur, color: "var(--warm)" })
+    layers.push({ kind: "line", pts: obs, color: "var(--lake)", width: 2.25 })
+    layers.push({ kind: "dot", t: T(today), v: cur, color: "var(--lake)" })
     const N = days.length - 1
     const xTicks = [0, 1, 2, 3, 4].map((k) => { const d = days[Math.round((N * k) / 4)]; return { t: T(d), label: fmtD(d) } })
     return { t0: T(days[0]), t1: T(days.at(-1)!), lo, hi, layers, xTicks, obs, cl, pj }
@@ -121,8 +121,8 @@ function Temp30({ m, today, cur, proj }: { m: TempModel; today: Date; cur: numbe
     const x = c.cl[i]; if (!x) return null
     const items: Probe["items"] = []
     const o = c.obs[i], p = c.pj.find((q) => Math.abs(q.t - x.t) < 3600e3 * 2)
-    if (o && o.v != null) items.push({ color: "var(--warm)", label: "Gemessen", value: `${fmtC(o.v)} °C`, v: o.v })
-    else if (p) items.push({ color: "var(--warm)", label: "Abschätzung", value: `${fmtC(p.v)} °C`, v: p.v })
+    if (o && o.v != null) items.push({ color: "var(--lake)", label: "Gemessen", value: `${fmtC(o.v)} °C`, v: o.v })
+    else if (p) items.push({ color: "var(--lake)", label: "Abschätzung", value: `${fmtC(p.v)} °C`, v: p.v })
     if (x.c) items.push({ color: "var(--mean)", label: "Mittel", value: `${fmtC(x.c.mean)} °C`, v: x.c.mean })
     if (!items.length) return null
     return { t: x.t, title: fmtWd(new Date(x.t)), items }
@@ -144,9 +144,9 @@ function TempYear({ m, today, cur, c: cToday }: { m: TempModel; today: Date; cur
     const tx = doy(today)
     const layers: Layer[] = []
     if (up.length > 1) layers.push({ kind: "band", hi: up, lo: dn, color: "var(--band)" }, { kind: "line", pts: mean, color: "var(--mean)", width: 2 })
-    layers.push({ kind: "line", pts: ist, color: "var(--warm)", width: 2.25 })
+    layers.push({ kind: "line", pts: ist, color: "var(--lake)", width: 2.25 })
     if (cToday) layers.push({ kind: "dot", t: tx, v: cToday.mean, color: "var(--mean)", r: 3.5 })
-    layers.push({ kind: "dot", t: tx, v: cur, color: "var(--warm)" })
+    layers.push({ kind: "dot", t: tx, v: cur, color: "var(--lake)" })
     if (cToday) layers.push({ kind: "label", t: tx, v: Math.max(cur, cToday.mean) + 3.6, text: `${sgnC(cur - cToday.mean)} °C` })
     return { layers, xTicks: MONTHS.map((label, i) => ({ t: doy(new Date(y, i, 15)), label })) }
   }, [m, today, cur, cToday, y])
@@ -154,7 +154,7 @@ function TempYear({ m, today, cur, c: cToday }: { m: TempModel; today: Date; cur
   const probe = useCallback((t: number): Probe | null => {
     const d = Math.round(t), date = new Date(y, 0, 1 + d), cc = m.climo(date), v = d <= doy(today) ? m.at(date) : null
     const items: Probe["items"] = []
-    if (v != null) items.push({ color: "var(--warm)", label: String(y), value: `${fmtC(v)} °C`, v })
+    if (v != null) items.push({ color: "var(--lake)", label: String(y), value: `${fmtC(v)} °C`, v })
     if (cc) items.push({ color: "var(--mean)", label: "Mittel", value: `${fmtC(cc.mean)} °C`, v: cc.mean })
     if (!items.length) return null
     return { t: d, title: date.toLocaleDateString("de-DE", { day: "numeric", month: "long" }), items }
