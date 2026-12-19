@@ -1,0 +1,22 @@
+HTTP/1.1 200 200
+Date: Sat, 19 Dec 2026 13:48:23 GMT
+X-Frame-Options: SAMEORIGIN
+X-XSS-Protection: 1; mode=block
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Debug-Cache-Rule: skipped
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Access-Control-Allow-Origin,Access-Control-Allow-Credentials
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self' *.dwd.de; script-src 'self' *.dwd.de 'unsafe-inline' 'unsafe-eval' data:; style-src 'self' *.dwd.de 'unsafe-inline' data:; img-src 'self' *.dwd.de *.flugwetter.de data:; frame-src 'self' *.dwd.de;
+Content-Disposition: inline; filename=geoserver-GetCapabilities.application
+Vary: Accept-Encoding
+X-Permitted-Cross-Domain-Policies: master-only
+X-Content-Security-Policy: default-src 'self' *.dwd.de; script-src 'self' *.dwd.de 'unsafe-inline' 'unsafe-eval' data:; style-src 'self' *.dwd.de 'unsafe-inline' data:; img-src 'self' *.dwd.de *.flugwetter.de data:; frame-src 'self' *.dwd.de;
+Referrer-Policy: origin-when-cross-origin
+Cache-Control: private,no-cache,no-store,no-transform,max-age=0
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Headers: Authorization
+Transfer-Encoding: chunked
+Content-Type: application/xml
+Set-Cookie: ADC_REQ_2E94AF76E7=7375CBE712CFC58E704B4E0853C468E27C9C92324D674E4F5563D590FCDC1572CE009A1F5E787CAF; expires=Sat, 19 Dec 2026 14:48:23 GMT; Path=/
+

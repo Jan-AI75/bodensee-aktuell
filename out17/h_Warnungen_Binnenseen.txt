@@ -1,0 +1,21 @@
+HTTP/1.1 200 200
+Date: Sat, 19 Dec 2026 13:48:24 GMT
+X-Frame-Options: SAMEORIGIN
+X-XSS-Protection: 1; mode=block
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Debug-Cache-Rule: skipped
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Access-Control-Allow-Origin,Access-Control-Allow-Credentials
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self' *.dwd.de; script-src 'self' *.dwd.de 'unsafe-inline' 'unsafe-eval' data:; style-src 'self' *.dwd.de 'unsafe-inline' data:; img-src 'self' *.dwd.de *.flugwetter.de data:; frame-src 'self' *.dwd.de;
+Content-Disposition: inline; filename=Warnungen_Binnenseen.json
+Vary: Accept-Encoding
+X-Permitted-Cross-Domain-Policies: master-only
+X-Content-Security-Policy: default-src 'self' *.dwd.de; script-src 'self' *.dwd.de 'unsafe-inline' 'unsafe-eval' data:; style-src 'self' *.dwd.de 'unsafe-inline' data:; img-src 'self' *.dwd.de *.flugwetter.de data:; frame-src 'self' *.dwd.de;
+Referrer-Policy: origin-when-cross-origin
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Headers: Authorization
+Transfer-Encoding: chunked
+Content-Type: application/json;charset=UTF-8
+Set-Cookie: ADC_REQ_2E94AF76E7=ADA91AF3F9CAC58E315062F0C2148F4947606BC2E1A8FAC9172614A1522AB63A57D4A4CE41ABDF8B; expires=Sat, 19 Dec 2026 14:48:24 GMT; Path=/
+

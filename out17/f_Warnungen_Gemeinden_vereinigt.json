@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?><ows:ExceptionReport xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ows="http://www.opengis.net/ows/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.0.0" xsi:schemaLocation="http://www.opengis.net/ows/1.1 https://maps.dwd.de/geoserver/schemas/ows/1.1.0/owsAll.xsd">
+  <ows:Exception exceptionCode="InvalidParameterValue" locator="GetFeature">
+    <ows:ExceptionText>Requested property: WARNCELLID is not available for dwd:Warnungen_Gemeinden_vereinigt.  The possible propertyName values are: [IDENTIFIER, SENDER, SENT, STATUS, MSGTYPE, SOURCE, SCOPE, CODE, LANGUAGE, CATEGORY, EVENT, RESPONSETYPE, URGENCY, SEVERITY, CERTAINTY, EC_PROFILE, EC_LICENSE, EC_II, EC_GROUP, EC_AREA_COLOR, EFFECTIVE, ONSET, EXPIRES, SENDERNAME, HEADLINE, DESCRIPTION, INSTRUCTION, WEB, CONTACT, PARAMETERNAME, PARAMETERVALUE, ALTITUDE, CEILING, THE_GEOM]</ows:ExceptionText>
+  </ows:Exception>
+</ows:ExceptionReport>
