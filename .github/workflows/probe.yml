@@ -10,10 +10,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p out15
-          python3 scripts/update_weather.py && mv weather.json out15/
-          for m in icon_d2 meteoswiss_icon_ch1; do curl -sS "https://api.open-meteo.com/v1/forecast?latitude=47.535,47.5455&longitude=9.66,9.6829&current=temperature_2m&models=$m&timezone=Europe%2FBerlin" -o out15/$m.json || true; done
-          ls -la out15
+          mkdir -p out16
+          UA="bodensee-aktuell/1.0 (+https://jan-ai75.github.io/bodensee-aktuell/)"
+          curl -sSL -A "$UA" "https://www.dwd.de/DE/leistungen/opendata/help/warnungen/cap_warncellids_csv.csv?__blob=publicationFile&v=3" -o out16/warncells.csv -w "cells %{http_code} %{size_download}\n" || true
+          for u in warnings_lake.json warnings_coast.json; do curl -sSL -A "$UA" "https://www.dwd.de/DWD/warnungen/warnapp/json/$u" -o out16/$u -w "$u %{http_code} %{size_download}\n" || true; done
+          curl -sSI -H "Origin: https://jan-ai75.github.io" "https://www.dwd.de/DWD/warnungen/warnapp/json/warnings_lake.json" -o out16/lake_headers.txt || true
+          for i in 1 2 3; do curl -sS -m 25 -o /dev/null -w "kttg try $i: %{http_code} %{time_total}s\n" "https://www.kttg.ch/kapo/htm/stwarn.shtml" || echo "kttg try $i failed"; done
+          ls -la out16
       - run: |
           git config user.name probe; git config user.email probe@users.noreply.github.com
-          git add out15 && git commit -m probe-results && git push
+          git add out16 && git commit -m probe-results && git push
